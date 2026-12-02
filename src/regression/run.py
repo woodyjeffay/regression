@@ -6,9 +6,9 @@ matplotlib.use("Agg")   # write files, don't open windows
 import matplotlib.pyplot as plt
 from sklearn import linear_model
 
-from scratchreg import data, metrics
-from scratchreg.linear import LinearRegression
-from scratchreg.logistic import LogisticRegression
+from regression import data, metrics
+from regression.linear import LinearRegression
+from regression.logistic import LogisticRegression
 
 
 def run_linear(lr: float, epochs: int) -> list[float]:
@@ -27,8 +27,8 @@ def run_linear(lr: float, epochs: int) -> list[float]:
 def run_logistic(lr: float, epochs: int) -> list[float]:
     ds = data.load("cancer")
     mine = LogisticRegression(lr=lr, epochs=epochs).fit(ds.X_train, ds.y_train)
-    # A very large C switches off scikit-learn's default regularisation
-    ref = linear_model.LogisticRegression(C=1e6, max_iter=5000).fit(ds.X_train, ds.y_train)
+    # scikit-learn's defaults, which include mild L2 regularisation
+    ref = linear_model.LogisticRegression(max_iter=5000).fit(ds.X_train, ds.y_train)
 
     print(f"{'':<10}{'Accuracy':>10}{'Log loss':>10}")
     for label, model, proba in [
@@ -41,15 +41,16 @@ def run_logistic(lr: float, epochs: int) -> list[float]:
     return mine.losses
 
 
-def save_loss_plot(losses: list[float], task: str) -> Path:
-    out = Path("figures") / f"{task}_loss.png"
+def save_loss_plot(losses: list[float], task: str, lr: float, epochs: int) -> Path:
+    out = Path("figures") / f"{task}_lr{lr}_epochs{epochs}.png"
     out.parent.mkdir(exist_ok=True)
     fig, ax = plt.subplots()
     ax.plot(losses)
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Training loss")
-    ax.set_title(f"{task.capitalize()} regression")
+    ax.set_title(f"{task.capitalize()} regression (lr={lr}, {epochs:,} epochs)")
     fig.savefig(out, dpi=150, bbox_inches="tight")
+    plt.close(fig)
     return out
 
 
@@ -62,4 +63,4 @@ def main() -> None:
 
     runner = run_linear if args.task == "linear" else run_logistic
     losses = runner(args.lr, args.epochs)
-    print(f"Loss curve saved to {save_loss_plot(losses, args.task)}")
+    print(f"Loss curve saved to {save_loss_plot(losses, args.task, args.lr, args.epochs)}")

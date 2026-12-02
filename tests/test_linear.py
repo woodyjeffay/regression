@@ -18,3 +18,4 @@ def test_gradient_descent_matches_closed_form():
     gd = LinearRegression(lr=0.1, epochs=5000).fit(X, y)
     cf = LinearRegression().fit_closed_form(X, y)
     assert np.allclose(gd.w, cf.w, atol=1e-3)
+    assert np.isclose(gd.b, cf.b, atol=1e-3)

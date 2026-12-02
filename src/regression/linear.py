@@ -11,6 +11,7 @@ class LinearRegression:
         self.losses: list[float] = []      # training loss after each epoch
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "LinearRegression":
+        """Gradient descent on mean squared error."""
         n, d = X.shape
         self.w = np.zeros(d)
         self.b = 0.0
@@ -22,15 +23,15 @@ class LinearRegression:
             # 2. error = prediction - y
             error = y_pred - y
             # 3. append mean squared error to self.losses
-            self.losses.append(np.mean(error ** 2))
-    
+            self.losses.append(float(np.mean(error ** 2)))
+            # 4. gradients of MSE
             grad_w = (2 / n) * X.T @ error
             grad_b = (2 / n) * error.sum()
 
             # 5. step each parameter against its gradient, scaled by self.lr
-
             self.w = self.w - (self.lr * grad_w)
             self.b = self.b - (self.lr * grad_b)
+
         return self
 
     def fit_closed_form(self, X: np.ndarray, y: np.ndarray) -> "LinearRegression":
