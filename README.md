@@ -1,13 +1,11 @@
 # regression
 
-Linear and logistic regression written from scratch in NumPy, trained by gradient descent, and checked against scikit-learn.
-
-I wrote this to understand the training loop that most of machine learning is built on: predict, measure the error, take the gradient, adjust the weights, and repeat. scikit-learn is used only to load the data and as a benchmark.
+Linear and logistic regression written with NumPy and trained by gradient descent
 
 ## Install
 
 ```bash
-git clone https://github.com/<your-username>/regression.git
+git clone https://github.com/woodyjeffay/regression.git
 cd regression
 python3 -m venv .venv
 source .venv/bin/activate
@@ -17,14 +15,10 @@ pip install -e ".[dev]"
 ## Usage
 
 ```bash
-regression linear                       # California housing
-regression logistic                     # breast cancer
+regression linear                       
+regression logistic                     
 regression logistic --lr 0.01 --epochs 5000
 ```
-
-Each run prints test-set metrics for my model and for scikit-learn’s, and saves the training loss curve to `figures/`, named by learning rate and epochs.
-
-The first linear run downloads the California housing data, which scikit-learn then caches. On a Mac with Python from python.org, this fails with a certificate error until you run `Install Certificates.command` in the Python folder under Applications.
 
 ## How it works
 
@@ -37,9 +31,7 @@ dL/dw = (2/n) Xᵀ(ŷ − y)
 dL/db = (2/n) Σ(ŷ − y)
 ```
 
-There is also a closed-form solution (`fit_closed_form`, via least squares), which the tests use to check the gradient descent.
-
-**Logistic regression** passes `Xw + b` through a sigmoid to get a probability and minimises log loss. The gradients come out in the same form, without the 2:
+**Logistic regression** passes `Xw + b` through a sigmoid - an s-shaped function —\(\sigma(x) = \frac{1}{1 + e^{-x}}\) that squashes any real number into a probability between 0 and 1. The gradients are
 
 ```
 dL/dw = (1/n) Xᵀ(p − y)
